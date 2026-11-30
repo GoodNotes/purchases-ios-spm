@@ -276,7 +276,16 @@ private extension TransactionPoster {
                              completion: @escaping (Result<EncodedAppleReceipt, BackendError>) -> Void) {
         if systemInfo.storeKitVersion.isStoreKit2EnabledAndAvailable,
            let jwsRepresentation = transaction.jwsRepresentation {
-            completion(.success(.jws(jwsRepresentation)))
+            if transaction.environment?.usesTransactionHistoryForReceiptPost() == true,
+               #available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *) {
+                _ = Task<Void, Never> {
+                    completion(.success(
+                        .sk2receipt(await self.transactionFetcher.fetchReceipt(containing: transaction))
+                    ))
+                }
+            } else {
+                completion(.success(.jws(jwsRepresentation)))
+            }
         } else {
             self.receiptFetcher.receiptData(
                 refreshPolicy: self.refreshRequestPolicy(forProductIdentifier: transaction.productIdentifier)

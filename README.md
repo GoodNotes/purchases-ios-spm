@@ -32,6 +32,13 @@ Add the package and depend only on the `RevenueCat` product:
 .product(name: "RevenueCat", package: "purchases-ios-spm")
 ```
 
+### Local StoreKit 2 purchases
+
+To test an ISI verifier that accepts signed Xcode transactions, select a StoreKit configuration in the
+scheme and set `GN_STOREKIT2_XCODE_JWS=1` in its Run environment. For Debug simulator builds, purchase,
+queue, sync and restore receipt posts then use the selected transaction's original JWS as `fetch_token`.
+The default for Xcode transactions is the Base64-encoded transaction history.
+
 ## Requirements
 
 - Xcode 15 or later
