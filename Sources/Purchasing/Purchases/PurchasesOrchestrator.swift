@@ -1627,11 +1627,8 @@ private extension PurchasesOrchestrator {
 
     @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
     func encodedReceipt(transaction: StoreTransactionType, jwsRepresentation: String) async -> EncodedAppleReceipt {
-        if transaction.environment == .xcode {
-            return .sk2receipt(await self.transactionFetcher.fetchReceipt(containing: transaction))
-        } else {
-            return .jws(jwsRepresentation)
-        }
+        // Use the original signed transaction in every StoreKit 2 environment, including Xcode.
+        return .jws(jwsRepresentation)
     }
 
     static func logPurchase(product: StoreProduct,
