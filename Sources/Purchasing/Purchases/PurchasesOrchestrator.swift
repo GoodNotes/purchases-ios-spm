@@ -1359,9 +1359,7 @@ private extension PurchasesOrchestrator {
                 return
             }
 
-            let receipt = await self.encodedReceipt(transaction: transaction,
-                                                    jwsRepresentation: jwsRepresentation,
-                                                    forReceiptPost: true)
+            let receipt = await self.encodedReceipt(transaction: transaction, jwsRepresentation: jwsRepresentation)
 
             self.createProductRequestData(with: transaction.productIdentifier) { productRequestData in
                 let transactionData: PurchasedTransactionData = .init(
@@ -1628,14 +1626,9 @@ private extension PurchasesOrchestrator {
 private extension PurchasesOrchestrator {
 
     @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
-    func encodedReceipt(transaction: StoreTransactionType,
-                        jwsRepresentation: String,
-                        forReceiptPost: Bool = false) async -> EncodedAppleReceipt {
-        if transaction.environment == .xcode && !forReceiptPost {
-            return .sk2receipt(await self.transactionFetcher.fetchReceipt(containing: transaction))
-        } else {
-            return .jws(jwsRepresentation)
-        }
+    func encodedReceipt(transaction: StoreTransactionType, jwsRepresentation: String) async -> EncodedAppleReceipt {
+        // Use the original signed transaction in every StoreKit 2 environment, including Xcode.
+        return .jws(jwsRepresentation)
     }
 
     static func logPurchase(product: StoreProduct,
