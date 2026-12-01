@@ -32,12 +32,6 @@ Add the package and depend only on the `RevenueCat` product:
 .product(name: "RevenueCat", package: "purchases-ios-spm")
 ```
 
-### Local StoreKit 2 purchases
-
-For StoreKit 2 purchase, queue, sync and restore requests that include a transaction, the SDK sends
-its original JWS in `fetch_token` to `POST /v1/receipts`. This also applies to purchases made with an
-Xcode StoreKit configuration. ISI staging needs an Xcode transaction verifier to validate these purchases.
-
 ## Requirements
 
 - Xcode 15 or later

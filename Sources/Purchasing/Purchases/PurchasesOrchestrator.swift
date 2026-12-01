@@ -1359,6 +1359,10 @@ private extension PurchasesOrchestrator {
                 return
             }
 
+            let receipt = await self.encodedReceipt(transaction: transaction,
+                                                    jwsRepresentation: jwsRepresentation,
+                                                    forReceiptPost: true)
+
             self.createProductRequestData(with: transaction.productIdentifier) { productRequestData in
                 let transactionData: PurchasedTransactionData = .init(
                     appUserID: currentAppUserID,
@@ -1368,7 +1372,7 @@ private extension PurchasesOrchestrator {
                     source: .init(isRestore: isRestore, initiationSource: initiationSource)
                 )
 
-                self.backend.post(receipt: .jws(jwsRepresentation),
+                self.backend.post(receipt: receipt,
                                   productData: productRequestData,
                                   transactionData: transactionData,
                                   observerMode: self.observerMode,
@@ -1544,8 +1548,7 @@ private extension PurchasesOrchestrator {
                 return
             }
 
-            let receipt = await self.promotionalOfferReceipt(transaction: transaction,
-                                                           jwsRepresentation: jwsRepresentation)
+            let receipt = await self.encodedReceipt(transaction: transaction, jwsRepresentation: jwsRepresentation)
 
             self.handlePromotionalOffer(forProductDiscount: productDiscount,
                                         discountIdentifier: discountIdentifier,
@@ -1625,9 +1628,10 @@ private extension PurchasesOrchestrator {
 private extension PurchasesOrchestrator {
 
     @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
-    func promotionalOfferReceipt(transaction: StoreTransactionType,
-                                 jwsRepresentation: String) async -> EncodedAppleReceipt {
-        if transaction.environment == .xcode {
+    func encodedReceipt(transaction: StoreTransactionType,
+                        jwsRepresentation: String,
+                        forReceiptPost: Bool = false) async -> EncodedAppleReceipt {
+        if transaction.environment == .xcode && !forReceiptPost {
             return .sk2receipt(await self.transactionFetcher.fetchReceipt(containing: transaction))
         } else {
             return .jws(jwsRepresentation)
