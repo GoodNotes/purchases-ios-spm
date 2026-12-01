@@ -22,19 +22,6 @@ enum StoreEnvironment: String {
     case sandbox
     case xcode
 
-    /// Existing clients post the complete Xcode receipt unless a local test scheme opts into a single JWS.
-    func usesTransactionHistoryForReceiptPost(useXcodeJWS: Bool = Self.useXcodeJWSForReceiptPosts) -> Bool {
-        self == .xcode && !useXcodeJWS
-    }
-
-    private static let useXcodeJWSForReceiptPosts: Bool = {
-        #if DEBUG && targetEnvironment(simulator)
-        return ProcessInfo.processInfo.environment["GN_STOREKIT2_XCODE_JWS"] == "1"
-        #else
-        return false
-        #endif
-    }()
-
 }
 
 extension StoreEnvironment: Equatable, Codable {}

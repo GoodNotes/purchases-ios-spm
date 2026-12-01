@@ -34,10 +34,9 @@ Add the package and depend only on the `RevenueCat` product:
 
 ### Local StoreKit 2 purchases
 
-To test an ISI verifier that accepts signed Xcode transactions, select a StoreKit configuration in the
-scheme and set `GN_STOREKIT2_XCODE_JWS=1` in its Run environment. For Debug simulator builds, purchase,
-queue, sync and restore receipt posts then use the selected transaction's original JWS as `fetch_token`.
-The default for Xcode transactions is the Base64-encoded transaction history.
+For StoreKit 2 purchase, queue, sync and restore requests that include a transaction, the SDK sends
+its original JWS in `fetch_token` to `POST /v1/receipts`. This also applies to purchases made with an
+Xcode StoreKit configuration. ISI staging needs an Xcode transaction verifier to validate these purchases.
 
 ## Requirements
 
